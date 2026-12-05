@@ -55,6 +55,11 @@
       "requirement": "suggested"
     },
     {
+      "name": "/actions/default/in/Menu",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
       "name": "/actions/default/out/Haptic",
       "type": "vibration"
     },

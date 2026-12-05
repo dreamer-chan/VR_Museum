@@ -5,12 +5,9 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 9fc0d4010bbf28b4594072e72b8655ab
   - enabled: 1
-    path: Assets/SteamVR/InteractionSystem/Samples/Interactions_Example.unity
-    guid: e3b77830391f10343929883b18f4d5ae
+    path: Assets/Scenes/Main.unity
+    guid: 098c6842d172e7c49b2bac5a2dec3010
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 7b78a5ef4157ff846a50f6e11f2d342c, type: 2}
     Unity.XR.OpenVR.Settings: {fileID: 11400000, guid: bba0120e95d07fe4b9cadcc200a4b4a5, type: 2}

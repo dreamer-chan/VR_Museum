@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.Video;
 
 /// <summary>
-/// Ставит на паузу и продолжает все анимации сцены с того же места:
-/// Animator, устаревший Animation, ParticleSystem и Timeline (PlayableDirector).
+/// Ставит на паузу и продолжает всё движение сцены с того же места:
+/// Animator, устаревший Animation, ParticleSystem, Timeline (PlayableDirector),
+/// видео (VideoPlayer) и звук (AudioSource).
 /// Скорости и состояния запоминаются, поэтому после Resume всё идёт дальше,
 /// а не начинается заново.
 /// </summary>
@@ -20,6 +22,8 @@ public static class SceneAnimationPause
     private static readonly List<LegacyAnimationState> legacyStates = new List<LegacyAnimationState>();
     private static readonly List<ParticleSystem> pausedParticles = new List<ParticleSystem>();
     private static readonly List<PlayableDirector> pausedDirectors = new List<PlayableDirector>();
+    private static readonly List<VideoPlayer> pausedVideos = new List<VideoPlayer>();
+    private static readonly List<AudioSource> pausedAudioSources = new List<AudioSource>();
 
     public static bool IsPaused { get; private set; }
 
@@ -83,6 +87,31 @@ public static class SceneAnimationPause
             pausedDirectors.Add(director);
             director.Pause();
         }
+
+        // Видео сначала, чтобы его звуковые дорожки не попали в список AudioSource.
+        pausedVideos.Clear();
+        VideoPlayer[] videos = Object.FindObjectsOfType<VideoPlayer>(true);
+        for (int i = 0; i < videos.Length; i++)
+        {
+            VideoPlayer video = videos[i];
+            if (!video.isPlaying || IsInside(video.transform, excludeRoot))
+                continue;
+
+            pausedVideos.Add(video);
+            video.Pause();
+        }
+
+        pausedAudioSources.Clear();
+        AudioSource[] audioSources = Object.FindObjectsOfType<AudioSource>(true);
+        for (int i = 0; i < audioSources.Length; i++)
+        {
+            AudioSource audioSource = audioSources[i];
+            if (!audioSource.isPlaying || IsInside(audioSource.transform, excludeRoot))
+                continue;
+
+            pausedAudioSources.Add(audioSource);
+            audioSource.Pause();
+        }
     }
 
     /// <summary>Продолжить все анимации сцены с момента паузы.</summary>
@@ -121,6 +150,20 @@ public static class SceneAnimationPause
                 pausedDirectors[i].Resume();
         }
         pausedDirectors.Clear();
+
+        for (int i = 0; i < pausedVideos.Count; i++)
+        {
+            if (pausedVideos[i] != null)
+                pausedVideos[i].Play();
+        }
+        pausedVideos.Clear();
+
+        for (int i = 0; i < pausedAudioSources.Count; i++)
+        {
+            if (pausedAudioSources[i] != null)
+                pausedAudioSources[i].UnPause();
+        }
+        pausedAudioSources.Clear();
     }
 
     private static bool IsInside(Transform target, Transform root)
