@@ -6,7 +6,8 @@ using Valve.VR.InteractionSystem;
 /// Телепортирует VR-игрока (риг SteamVR) в указанный GameObject.
 ///
 /// После телепорта камера (HMD) оказывается в позиции Target, а её поворот
-/// полностью совпадает с поворотом Target — вместе с наклоном и креном.
+/// по оси Y (yaw) совпадает с поворотом Target. Наклон и крен не трогаются,
+/// чтобы не наклонять VR-риг игрока.
 /// Чтобы это работало при активном трекинге, поворачивается не сама камера,
 /// а tracking origin игрока: HMD остаётся отслеживаемым и может свободно
 /// вращаться головой после телепорта.
@@ -28,7 +29,7 @@ public class PlayerTeleporter : MonoBehaviour
     [SerializeField] private bool useSelfWhenTargetMissing = true;
 
     [Header("Ориентация")]
-    [Tooltip("Совместить поворот камеры с поворотом Target (полностью, включая наклон).")]
+    [Tooltip("Совместить поворот камеры с поворотом Target только по оси Y (yaw), без наклона и крена.")]
     [SerializeField] private bool matchRotation = true;
 
     [Tooltip("Учитывать высоту Target. Если выключено, меняется только позиция на полу, " +
@@ -72,7 +73,7 @@ public class PlayerTeleporter : MonoBehaviour
 
     /// <summary>
     /// Статическая версия телепорта: ставит камеру игрока в позицию destination
-    /// и (при rotateToTarget) полностью совмещает её поворот с поворотом destination.
+    /// и (при rotateToTarget) совмещает её поворот по оси Y с поворотом destination.
     /// </summary>
     public static bool TeleportPlayer(Transform destination, bool rotateToTarget = true, bool useTargetHeight = true)
     {
@@ -104,12 +105,13 @@ public class PlayerTeleporter : MonoBehaviour
         if (controllerWasEnabled)
             controller.enabled = false;
 
-        // Поворачиваем tracking origin так, чтобы мировая ориентация камеры стала
-        // равна ориентации Target. Саму камеру трогать нельзя — её задаёт трекинг.
+        // Поворачиваем tracking origin так, чтобы мировая ориентация камеры по Y
+        // совпала с ориентацией Target. Наклон/крен не трогаем, иначе VR-риг наклонится.
+        // Саму камеру трогать нельзя — её задаёт трекинг.
         if (rotateToTarget)
         {
-            Quaternion delta = destination.rotation * Quaternion.Inverse(hmd.rotation);
-            origin.rotation = delta * origin.rotation;
+            float deltaYaw = destination.eulerAngles.y - hmd.eulerAngles.y;
+            origin.RotateAround(hmd.position, Vector3.up, deltaYaw);
         }
 
         // После поворота камера сместилась — компенсируем это переносом рига,

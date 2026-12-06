@@ -43,8 +43,12 @@ namespace Valve.VR.InteractionSystem
 
         private void Start()
         {
-            if (movingPart == null && this.transform.childCount > 0)
-                movingPart = this.transform.GetChild(0);
+            if (movingPart == null)
+            {
+                // Fall back to the first child (the usual setup), or to this
+                // object itself when the button is a single object with no children.
+                movingPart = this.transform.childCount > 0 ? this.transform.GetChild(0) : this.transform;
+            }
 
             startPosition = movingPart.localPosition;
             endPosition = startPosition + localMoveDistance;
@@ -53,6 +57,9 @@ namespace Valve.VR.InteractionSystem
 
         private void HandHoverUpdate(Hand hand)
         {
+            if (movingPart == null)
+                return;
+
             hovering = true;
             lastHoveredHand = hand;
 
@@ -83,6 +90,9 @@ namespace Valve.VR.InteractionSystem
 
         private void LateUpdate()
         {
+            if (movingPart == null)
+                return;
+
             if (hovering == false)
             {
                 movingPart.localPosition = startPosition;
